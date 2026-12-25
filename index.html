@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f1ede4">
+  <meta name="description" content="Owe You One — a playful vintage IOU slip. Pick a gentle preset, stamp your personal seal, share via URL hash, and let them tear off the claim stub offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Owe You One">
+  <meta property="og:description" content="Write a charming vintage IOU slip, press your faint seal, and send a link they can tear along the dotted line to keep the stub. Zero server uploads.">
+  <title>Owe You One</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <p data-text="errorNotice">Something went wrong on this page.</p>
+    <div class="error-actions">
+      <button id="errorReload" type="button" data-text="errorReload">Reload</button>
+      <button id="errorReset" type="button" data-text="errorReset">Reset preferences</button>
+    </div>
+  </div>
+
+  <main>
+    <header>
+      <div class="brand-row">
+        <strong id="appTitle">Owe You One</strong>
+        <span class="ver-meta" dir="ltr"><small id="version">v001 · Beta</small> <small class="author-by">by TaiOne</small></span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <!-- Composer View (Sender) -->
+    <section id="composerView" class="view" aria-label="Create IOU">
+      <div class="templates-bar" aria-label="Presets">
+        <span class="templates-label" data-text="templatesLabel">Quick templates</span>
+        <div id="templateList" class="template-list"></div>
+      </div>
+
+      <article class="voucher composer-voucher">
+        <div class="voucher-inner">
+          <div class="voucher-head">
+            <div class="voucher-title-block">
+              <span class="voucher-eyebrow" data-text="voucherTag">IOU VOUCHER</span>
+              <span class="voucher-sub" data-text="voucherSub">Promissory slip · kept in good faith</span>
+            </div>
+            <div class="voucher-meta-right">
+              <span class="voucher-no" id="composerNo" dir="ltr">No. 0104</span>
+              <button id="rerollNo" type="button" class="mini-text-btn" data-text="newNo" aria-label="New serial number">↻</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label for="toInput" data-text="toLabel">To</label>
+            <input id="toInput" type="text" maxlength="40" autocomplete="off" data-placeholder="toPlaceholder" placeholder="e.g. Mom, Sam, you">
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-line">
+              <label for="forInput" data-text="forLabel">I owe you</label>
+              <span id="charCount" class="char-count" dir="ltr">0 / 180</span>
+            </div>
+            <textarea id="forInput" rows="3" maxlength="180" data-placeholder="forPlaceholder" placeholder="Write something small and real…"></textarea>
+          </div>
+
+          <div class="field-row">
+            <label for="noteInput" data-text="noteLabel">Note</label>
+            <input id="noteInput" type="text" maxlength="80" autocomplete="off" data-placeholder="notePlaceholder" placeholder="No expiry · redeemable anytime">
+          </div>
+
+          <div class="voucher-sign-row">
+            <div class="sign-field">
+              <label for="fromInput" data-text="fromLabel">From</label>
+              <input id="fromInput" type="text" maxlength="40" autocomplete="off" data-placeholder="fromPlaceholder" placeholder="Your name">
+            </div>
+
+            <div class="seal-control">
+              <div class="seal-inputs">
+                <label for="sealInput" class="sr-only" data-text="sealLabel">Seal text</label>
+                <input id="sealInput" type="text" maxlength="2" autocomplete="off" data-placeholder="sealPlaceholder" placeholder="Seal">
+                <button id="sealShapeBtn" type="button" class="shape-toggle" data-shape="sq" aria-pressed="false">
+                  <svg class="icon-svg" viewBox="0 0 20 20" aria-hidden="true">
+                    <rect id="shapeIconRect" x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <circle id="shapeIconCircle" cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6" hidden/>
+                  </svg>
+                </button>
+              </div>
+              <button id="stampBtn" type="button" class="seal-pad" aria-label="Press personal seal">
+                <span id="composerSeal" class="seal-mark seal-sq" dir="auto">印</span>
+                <span id="stampLabel" class="seal-hint" data-text="stampBtn">Stamp</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="voucher-foot-note">
+            <span id="composerDate" dir="ltr">2026-12-25</span>
+            <span id="composerRef" class="mono-ref" dir="ltr">REF —</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="action-bar">
+        <button id="createLinkBtn" type="button" class="btn-primary">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span data-text="createLinkBtn">Create IOU link</span>
+        </button>
+        <button id="previewBtn" type="button" class="btn-secondary" data-text="previewStubBtn">Preview tear stub</button>
+      </div>
+
+      <div id="sharePanel" class="share-panel" hidden>
+        <div class="share-url-row">
+          <label for="shareUrl" class="sr-only" data-text="shareUrlLabel">Shareable URL</label>
+          <input id="shareUrl" type="text" readonly dir="ltr" aria-label="Shareable URL">
+        </div>
+        <div class="share-actions">
+          <button id="copyLinkBtn" type="button" class="btn-secondary" data-text="copyLinkBtn">Copy link</button>
+          <button id="nativeShareBtn" type="button" class="btn-secondary" data-text="nativeShareBtn" hidden>Share</button>
+          <button id="openPreviewBtn" type="button" class="btn-ghost" data-text="openAsRecipient">Test tear view</button>
+        </div>
+        <p class="privacy-note" data-text="sharePrivacyNote">Everything is encoded right inside the URL hash — nothing is uploaded to any server.</p>
+        <p id="fileProtoNote" class="privacy-note warn-note" data-text="fileProtoWarning" hidden></p>
+      </div>
+    </section>
+
+    <!-- Ticket View (Recipient / Preview) -->
+    <section id="ticketView" class="view" aria-label="IOU slip" hidden>
+      <div id="previewBanner" class="preview-banner" hidden>
+        <span data-text="previewBannerText">Preview mode — try dragging along the dotted line.</span>
+        <button id="backToEditBtn" type="button" class="mini-text-btn" data-text="backToEdit">Edit</button>
+      </div>
+
+      <div class="ticket-stack" id="ticketStack">
+        <article class="voucher ticket-top" id="ticketTop">
+          <div class="voucher-inner">
+            <div class="voucher-head">
+              <div class="voucher-title-block">
+                <span class="voucher-eyebrow" data-text="voucherTag">IOU VOUCHER</span>
+                <span class="voucher-sub" data-text="originalCopy">Original slip · issue record</span>
+              </div>
+              <span class="voucher-no" id="ticketNo" dir="ltr">No. 0104</span>
+            </div>
+
+            <div class="ticket-to-row" id="ticketToRow">
+              <span class="field-tag" data-text="toLabel">To</span>
+              <span id="ticketTo" class="ticket-line-val" dir="auto"></span>
+            </div>
+
+            <div class="ticket-body-wrap">
+              <p class="ticket-eyebrow-small" data-text="forLabel">I owe you</p>
+              <p id="ticketFor" class="ticket-for-text" dir="auto"></p>
+            </div>
+
+            <p id="ticketNote" class="ticket-note-text" dir="auto" hidden></p>
+
+            <div class="ticket-sign-footer">
+              <div class="ticket-issuer">
+                <span class="field-tag" data-text="fromLabel">From</span>
+                <strong id="ticketFrom" class="ticket-from-name" dir="auto"></strong>
+                <span id="ticketDate" class="ticket-date" dir="ltr"></span>
+              </div>
+              <div class="ticket-seal-wrap">
+                <span id="ticketSeal" class="seal-mark seal-sq is-stamped" dir="auto"></span>
+              </div>
+            </div>
+          </div>
+          <div class="tear-reveal-strip" id="tearRevealStrip" aria-hidden="true">
+            <span data-text="redeemStamp">Redeem anytime</span>
+          </div>
+        </article>
+
+        <!-- Perforated Tear Seam -->
+        <div class="tear-seam" id="tearSeam">
+          <div class="notch notch-left" aria-hidden="true"></div>
+          <div class="perforation-track" aria-hidden="true">
+            <div class="perforation-line"></div>
+            <div class="perforation-cut" id="perforationCut"></div>
+          </div>
+          <div class="tear-handle" id="tearSlider" role="slider" tabindex="0"
+               aria-label="Slide to tear off claim stub"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg class="icon-svg tear-scissor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="6" cy="6" r="2.75"/>
+              <circle cx="6" cy="18" r="2.75"/>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+              <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+            </svg>
+            <span class="tear-label" data-text="slideToTear">Slide to tear stub</span>
+          </div>
+          <div class="notch notch-right" aria-hidden="true"></div>
+        </div>
+
+        <!-- Lower Detachable Stub -->
+        <div class="stub-slot" id="stubSlot">
+          <div class="stub-card" id="stubCard">
+            <div class="stub-face stub-front">
+              <div class="stub-inner">
+                <div class="stub-top-line">
+                  <span class="stub-badge" data-text="stubLabel">CLAIM STUB</span>
+                  <span id="stubNo" class="voucher-no stub-no" dir="ltr">No. 0104</span>
+                </div>
+                <p id="stubSummary" class="stub-summary" dir="auto"></p>
+                <div class="stub-bottom-line">
+                  <span id="stubRef" class="mono-ref" dir="ltr">REF —</span>
+                  <span class="stub-mini-hint" id="stubStateHint" data-text="tearHint">Keep this half as proof</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stub-face stub-back">
+              <div class="stub-inner stub-back-inner">
+                <div class="redeem-seal-box">
+                  <span class="redeem-title" data-text="redeemStamp">Redeem anytime</span>
+                  <span class="redeem-sub" data-text="redeemSub">Valid indefinitely · no interest</span>
+                </div>
+                <div class="stub-back-meta">
+                  <span id="tornTime" dir="ltr"></span>
+                  <span id="stubBackRef" class="mono-ref" dir="ltr">REF —</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar ticket-actions">
+        <button id="savePngBtn" type="button" class="btn-primary">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span data-text="savePngBtn">Save stub PNG</span>
+        </button>
+        <button id="flipStubBtn" type="button" class="btn-secondary" data-text="flipStubBtn" hidden>Flip stub</button>
+      </div>
+
+      <div class="secondary-ticket-links">
+        <button id="ticketShareBtn" type="button" class="btn-ghost" data-text="copyLinkBtn">Copy link</button>
+        <button id="untearBtn" type="button" class="btn-ghost" data-text="untearBtn" hidden>Tear again</button>
+        <button id="writeNewBtn" type="button" class="btn-ghost" data-text="writeNewBtn">Write your own</button>
+      </div>
+
+      <p id="localTornNote" class="privacy-note" data-text="localTornNotice" hidden></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <p data-text="helpIntro"></p>
+      <p data-text="helpSender"></p>
+      <p data-text="helpTear"></p>
+      <p data-text="helpPrivacy"></p>
+    </section>
+
+    <section class="help-section help-prefs">
+      <h3 data-text="settingsTitle">Preferences</h3>
+      <label class="toggle-row" for="soundToggle">
+        <span data-text="soundLabel">Paper &amp; stamp sound</span>
+        <input id="soundToggle" type="checkbox" checked>
+      </label>
+      <p class="pref-note" data-text="soundDesc"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="owe-you-one.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=owe-you-one&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
