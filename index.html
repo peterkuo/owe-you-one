@@ -36,7 +36,7 @@
     <header>
       <div class="brand-row">
         <strong id="appTitle">Owe You One</strong>
-        <span class="ver-meta" dir="ltr"><small id="version">v001 · Beta</small> <small class="author-by">by TaiOne</small></span>
+        <span class="ver-meta" dir="ltr"><small id="version">v002 · Beta</small> <small class="author-by">by TaiOne</small></span>
       </div>
       <div class="header-actions">
         <select id="language" aria-label="Language"></select>
@@ -108,7 +108,6 @@
 
           <div class="voucher-foot-note">
             <span id="composerDate" dir="ltr">2026-12-25</span>
-            <span id="composerRef" class="mono-ref" dir="ltr">REF —</span>
           </div>
         </div>
       </article>
@@ -132,7 +131,6 @@
         <div class="share-actions">
           <button id="copyLinkBtn" type="button" class="btn-secondary" data-text="copyLinkBtn">Copy link</button>
           <button id="nativeShareBtn" type="button" class="btn-secondary" data-text="nativeShareBtn" hidden>Share</button>
-          <button id="openPreviewBtn" type="button" class="btn-ghost" data-text="openAsRecipient">Test tear view</button>
         </div>
         <p class="privacy-note" data-text="sharePrivacyNote">Everything is encoded right inside the URL hash — nothing is uploaded to any server.</p>
         <p id="fileProtoNote" class="privacy-note warn-note" data-text="fileProtoWarning" hidden></p>
@@ -241,7 +239,7 @@
       </div>
 
       <div class="action-bar ticket-actions">
-        <button id="savePngBtn" type="button" class="btn-primary">
+        <button id="savePngBtn" type="button" class="btn-primary" hidden>
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
@@ -262,7 +260,7 @@
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog">

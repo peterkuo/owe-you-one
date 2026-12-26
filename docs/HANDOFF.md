@@ -22,6 +22,11 @@
 
 ## 本次更新的通用偏好與範本同步狀態
 - 2026-12-25 依據 `webapp-kit` 最新規範與 `docs/TASTE.md`（v1）自範本建立，`.webapp-kit` 與 `docs/WEBAPP-RULES.md` 皆為當日最新基準。
+- 2026-12-26（`v002`）依 `docs/REVIEW.md` 完成 Top 3 高槓桿升級與 4 處邊界修繕：
+  1. **發送端去冗餘與一鍵複製**：`#createLinkBtn` 同步自動複製連結並更新 Toast（18 語系補齊 `linkCreatedCopiedToast`）；刪除重複預覽鈕 `#openPreviewBtn` 與編輯區工程風 `#composerRef`（`REF —`）；為 `#sealShapeBtn` 補上 `title`。
+  2. **收件端分階段顯隱與雙向回贈**：未撕開前隱藏 `#savePngBtn` 避免搶焦與提前破梗，並強化 `#tearSlider` 主視覺與純點擊輕推微彈動畫＋提示（`slideHintToast`）；預覽模式隱藏 `#writeNewBtn` 避免與 `#backToEditBtn` 重複；非預覽模式撕開後升格顯示 `#savePngBtn` 並將 `#writeNewBtn` 動態改為「回贈一張給 `{name}`」（`replyVoucherBtn`），點擊時預填原發送者署名至 `#toInput`。
+  3. **網址與編碼邊界加固**：`decodeVoucher()` Base64 上限由 `1600` 放寬至 `2400`；`buildShareUrl()` 非 `file:` 環境剝除 `?lang=` 等查詢參數；Toast 升級為 Popover API Top Layer（R098）。
+  4. **PNG 匯出與窄螢幕拖曳修復**：補齊 `drawRoundedRectPath()` 取代原生 `ctx.roundRect()`、`wrapCanvasText()` 支援英文／歐語單字換行、`exportStubPng()` 依行數自動縮字級（44→22px）避免 180 字截斷並為 `To`/`From` 加 `maxWidth` 防撞朱砂印章；`measureMaxDrag()` 與窄螢幕 `.tear-handle` 收斂防止外語長字溢位。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
 - Local 清單：`catalog.local` 待登記／刷新（將於發布完成後同步）。
@@ -51,10 +56,11 @@ node ../webapp-kit/tools/publish-app.mjs owe-you-one --publish --auto-queue
 - Google Search Console：未設定（獨立工具未提供驗證碼）。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：**19/19 PASS**
-- `stability-lint.mjs owe-you-one`：**PASS（0 error / 0 warn）**
-- `stability-smoke.mjs owe-you-one`：**PASS（5/5 gates）**
-- 深度 E2E（無頭 Edge CDP）：**PASS**（`zh-TW` 開立→範本→署名→蓋章→產生 `#v=` 連結→收件端渲染→鍵盤撕下存根→翻面顯示「隨時來討」→匯出 PNG→重開維持已撕狀態→`ar` RTL／`de` 長字／`en` 桌機手機零溢位→毀損 hash 容錯→`file://` 離線單檔→`?` 說明粗體與設定）
+- `v002`（2026-12-26）驗收：
+  - `node --test tools/verify.mjs`：**19/19 PASS**
+  - `stability-lint.mjs owe-you-one`：**PASS（0 error / 0 warn）**
+  - `stability-smoke.mjs owe-you-one`：**PASS（5/5 gates）**
+- `v001`（2026-12-25）深度 E2E（無頭 Edge CDP）：**PASS**（`zh-TW` 開立→範本→署名→蓋章→產生 `#v=` 連結→收件端渲染→鍵盤撕下存根→翻面顯示「隨時來討」→匯出 PNG→重開維持已撕狀態→`ar` RTL／`de` 長字／`en` 桌機手機零溢位→毀損 hash 容錯→`file://` 離線單檔→`?` 說明粗體與設定）
 - **待實機驗證**：iPhone Safari 觸控拖曳撕紙阻尼手感、實體靜音鍵與 Web Audio 音色、iOS／Android 加入主畫面與多裝置 LINE／Threads 分享預覽卡。
 
 ## 已知限制與下一步

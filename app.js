@@ -301,18 +301,32 @@ const foley = (() => {
   return { playStamp, playTearStep, playTearSnap, playPaperFlip, suspendNow };
 })();
 
-// Toast feedback (non-shifting, ~1.8s)
+// Toast feedback (Top Layer via Popover API, non-shifting, ~1.8s)
 let toastTimer = null;
+let toastHideTimer = null;
 const toastEl = el('toast');
 function showToast(text) {
   if (!toastEl) return;
   clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
   toastEl.textContent = text;
   toastEl.hidden = false;
+  if (typeof toastEl.showPopover === 'function') {
+    try {
+      if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+    } catch {}
+  }
   requestAnimationFrame(() => toastEl.classList.add('is-visible'));
   toastTimer = setTimeout(() => {
     toastEl.classList.remove('is-visible');
-    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 220);
+    toastHideTimer = setTimeout(() => {
+      if (typeof toastEl.hidePopover === 'function') {
+        try {
+          if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+        } catch {}
+      }
+      toastEl.hidden = true;
+    }, 220);
   }, 1850);
 }
 
@@ -365,7 +379,7 @@ function encodeVoucher(payload) {
 }
 
 function decodeVoucher(b64) {
-  if (!b64 || typeof b64 !== 'string' || b64.length > 1600) return null;
+  if (!b64 || typeof b64 !== 'string' || b64.length > 2400) return null;
   if (!/^[A-Za-z0-9_-]+$/.test(b64)) return null;
   try {
     const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
@@ -400,7 +414,9 @@ function decodeVoucher(b64) {
 
 function buildShareUrl(payload) {
   const hash = '#v=' + encodeVoucher(payload);
-  const base = location.href.split('#')[0];
+  const base = location.protocol === 'file:'
+    ? location.href.split('#')[0]
+    : (location.origin + location.pathname);
   return base + hash;
 }
 
@@ -479,12 +495,11 @@ function syncComposerVisuals() {
 
   el('shapeIconRect').hidden = state.sealShape === 'rd';
   el('shapeIconCircle').hidden = state.sealShape !== 'rd';
+  const shapeLabel = state.sealShape === 'rd' ? t('sealShapeRound') : t('sealShapeSquare');
   el('sealShapeBtn').dataset.shape = state.sealShape;
   el('sealShapeBtn').setAttribute('aria-pressed', String(state.sealShape === 'rd'));
-  el('sealShapeBtn').setAttribute('aria-label', state.sealShape === 'rd' ? t('sealShapeRound') : t('sealShapeSquare'));
-
-  const payload = currentComposerPayload();
-  el('composerRef').textContent = payload.f ? 'REF ' + computeRef(payload) : 'REF —';
+  el('sealShapeBtn').setAttribute('aria-label', shapeLabel);
+  el('sealShapeBtn').setAttribute('title', shapeLabel);
 }
 
 function renderTemplates() {
@@ -557,7 +572,7 @@ function requireForText() {
   return true;
 }
 
-el('createLinkBtn').onclick = () => {
+el('createLinkBtn').onclick = async () => {
   if (!requireForText()) return;
   if (!state.stamped) {
     state.stamped = true;
@@ -572,7 +587,8 @@ el('createLinkBtn').onclick = () => {
   el('sharePanel').hidden = false;
   el('nativeShareBtn').hidden = typeof navigator.share !== 'function';
   el('fileProtoNote').hidden = location.protocol !== 'file:';
-  showToast(t('linkCreatedToast'));
+  const copied = await copyText(url, true);
+  showToast(copied ? t('linkCreatedCopiedToast') : t('linkCreatedToast'));
 };
 
 el('copyLinkBtn').onclick = () => copyText(el('shareUrl').value || state.shareReadyUrl);
@@ -602,18 +618,13 @@ el('previewBtn').onclick = () => {
   openTicketView(currentComposerPayload(), true);
 };
 
-el('openPreviewBtn').onclick = () => {
-  if (!requireForText()) return;
-  openTicketView(currentComposerPayload(), true);
-};
-
-async function copyText(text) {
-  if (!text) return;
+async function copyText(text, silent = false) {
+  if (!text) return false;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
-      showToast(t('copiedToast'));
-      return;
+      if (!silent) showToast(t('copiedToast'));
+      return true;
     }
   } catch {
     // Fallback below
@@ -628,9 +639,11 @@ async function copyText(text) {
     tmp.select();
     const ok = document.execCommand('copy');
     document.body.removeChild(tmp);
-    showToast(ok ? t('copiedToast') : t('copyFailedToast'));
+    if (!silent) showToast(ok ? t('copiedToast') : t('copyFailedToast'));
+    return Boolean(ok);
   } catch {
-    showToast(t('copyFailedToast'));
+    if (!silent) showToast(t('copyFailedToast'));
+    return false;
   }
 }
 
@@ -643,6 +656,7 @@ const tearSeam = el('tearSeam');
 let tearProgress = 0;
 let dragging = false;
 let dragStartX = 0;
+let dragMaxDx = 0;
 let maxDragPx = 220;
 let lastStepProgress = 0;
 
@@ -657,7 +671,28 @@ function updateTearVisuals(p) {
 function measureMaxDrag() {
   const seamW = tearSeam.getBoundingClientRect().width || 300;
   const handleW = tearSlider.getBoundingClientRect().width || 140;
-  maxDragPx = Math.max(96, seamW - handleW - 32);
+  maxDragPx = Math.max(24, seamW - handleW - 24);
+}
+
+function getReplySenderName() {
+  const s = (state.activeTicket?.s || '').trim();
+  if (!s || s === '—') return '';
+  for (const dict of Object.values(messages)) {
+    if (dict.defaultFrom && s === dict.defaultFrom) return '';
+  }
+  return s;
+}
+
+function updateWriteNewBtn() {
+  const btn = el('writeNewBtn');
+  if (!btn) return;
+  btn.hidden = state.preview;
+  if (!state.preview && state.torn) {
+    const sender = getReplySenderName();
+    btn.textContent = sender ? t('replyVoucherBtn').replace('{name}', sender) : t('writeNewBtn');
+  } else {
+    btn.textContent = t('writeNewBtn');
+  }
 }
 
 function completeTear(silent = false) {
@@ -672,9 +707,11 @@ function completeTear(silent = false) {
   ticketStack.classList.remove('is-dragging');
   ticketStack.classList.add('is-torn');
   el('tornTime').textContent = t('tornOn') + ' ' + formatDateTime(state.tornAt);
+  el('savePngBtn').hidden = false;
   el('flipStubBtn').hidden = false;
   el('untearBtn').hidden = !state.preview;
   el('localTornNote').hidden = state.preview;
+  updateWriteNewBtn();
   if (!silent) {
     foley.playTearSnap();
     setTimeout(() => {
@@ -698,11 +735,13 @@ function resetTearState() {
   state.flipped = false;
   ticketStack.classList.remove('is-torn', 'is-dragging');
   stubCard.classList.remove('is-flipped');
+  el('savePngBtn').hidden = true;
   el('flipStubBtn').hidden = true;
   el('untearBtn').hidden = true;
   el('localTornNote').hidden = true;
   updateTearVisuals(0);
   updateFlipBtnLabel();
+  updateWriteNewBtn();
 }
 
 function updateFlipBtnLabel() {
@@ -767,11 +806,12 @@ function openComposerView(clearHash = true) {
 el('backToEditBtn').onclick = () => openComposerView(false);
 el('writeNewBtn').onclick = () => {
   if (!state.preview) {
+    const replyTo = state.torn ? getReplySenderName() : '';
     state.serial = randomSerial();
     state.date = todayIso();
     state.stamped = false;
     state.selectedTpl = null;
-    el('toInput').value = '';
+    el('toInput').value = replyTo;
     el('forInput').value = '';
     el('noteInput').value = '';
     el('sharePanel').hidden = true;
@@ -806,7 +846,9 @@ tearSlider.addEventListener('pointerdown', event => {
   measureMaxDrag();
   dragging = true;
   dragStartX = event.clientX;
+  dragMaxDx = 0;
   lastStepProgress = tearProgress;
+  tearSlider.classList.remove('is-nudge');
   tearSlider.classList.add('is-dragging');
   ticketStack.classList.add('is-dragging');
   try { tearSlider.setPointerCapture(event.pointerId); } catch {}
@@ -816,6 +858,7 @@ tearSlider.addEventListener('pointermove', event => {
   if (!dragging || state.torn) return;
   const isRtl = document.documentElement.dir === 'rtl';
   const rawDx = isRtl ? (dragStartX - event.clientX) : (event.clientX - dragStartX);
+  dragMaxDx = Math.max(dragMaxDx, Math.abs(rawDx));
   const nextP = Math.max(0, Math.min(1, rawDx / maxDragPx));
   updateTearVisuals(nextP);
   if (Math.abs(nextP - lastStepProgress) > 0.085 && nextP > 0.06) {
@@ -840,8 +883,16 @@ function endDrag(event) {
     completeTear(false);
   } else {
     updateTearVisuals(0);
+    if (dragMaxDx < 8) {
+      tearSlider.classList.remove('is-nudge');
+      void tearSlider.offsetWidth;
+      tearSlider.classList.add('is-nudge');
+      showToast(t('slideHintToast'));
+    }
   }
 }
+
+tearSlider.addEventListener('animationend', () => tearSlider.classList.remove('is-nudge'));
 
 tearSlider.addEventListener('pointerup', endDrag);
 tearSlider.addEventListener('pointercancel', endDrag);
@@ -878,22 +929,62 @@ window.addEventListener('resize', () => {
 });
 
 // Canvas 2D High-Res Vintage Keepsake Stub PNG Exporter
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(x, y, w, h, radius);
+    return;
+  }
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
 function wrapCanvasText(ctx, text, maxWidth) {
   const lines = [];
   const paragraphs = String(text || '').split('\n');
   for (const para of paragraphs) {
     if (!para) { lines.push(''); continue; }
+    // Tokenize into whitespace-preserving words for Latin/space-separated scripts,
+    // while keeping CJK characters individually breakable.
+    const tokens = para.match(/(\s+|[^\s\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]+|[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af])/gu) || [...para];
     let line = '';
-    for (const ch of [...para]) {
-      const test = line + ch;
-      if (ctx.measureText(test).width > maxWidth && line) {
-        lines.push(line);
-        line = ch;
-      } else {
+    for (const token of tokens) {
+      const test = line + token;
+      if (ctx.measureText(test).width <= maxWidth) {
         line = test;
+        continue;
+      }
+      if (line.trim()) {
+        lines.push(line.trimEnd());
+        line = token.trimStart();
+        if (!line) continue;
+      } else {
+        line = token;
+      }
+      // Fallback: break an overly long single word character by character
+      if (ctx.measureText(line).width > maxWidth) {
+        let piece = '';
+        for (const ch of [...line]) {
+          if (ctx.measureText(piece + ch).width > maxWidth && piece) {
+            lines.push(piece);
+            piece = ch;
+          } else {
+            piece += ch;
+          }
+        }
+        line = piece;
       }
     }
-    if (line) lines.push(line);
+    if (line.trim() || !lines.length) lines.push(line.trimEnd());
   }
   return lines;
 }
@@ -916,13 +1007,11 @@ function drawSealOnCanvas(ctx, cx, cy, size, char, shape, angleDeg) {
     ctx.arc(0, 0, half - 9, 0, Math.PI * 2);
     ctx.stroke();
   } else {
-    ctx.beginPath();
-    ctx.roundRect(-half, -half, size, size, 12);
+    drawRoundedRectPath(ctx, -half, -half, size, size, 12);
     ctx.fill();
     ctx.stroke();
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(-half + 9, -half + 9, size - 18, size - 18, 7);
+    drawRoundedRectPath(ctx, -half + 9, -half + 9, size - 18, size - 18, 7);
     ctx.stroke();
   }
   ctx.fillStyle = 'rgba(168, 72, 60, 0.9)';
@@ -967,16 +1056,14 @@ function exportStubPng() {
 
     // Shadow under main slip
     ctx.fillStyle = 'rgba(44, 42, 37, 0.12)';
-    ctx.beginPath();
-    ctx.roundRect(cardX + 6, topY + 10, cardW, topH, 16);
+    drawRoundedRectPath(ctx, cardX + 6, topY + 10, cardW, topH, 16);
     ctx.fill();
 
     // Main voucher slip
     ctx.fillStyle = '#fbf8f1';
     ctx.strokeStyle = '#b6aa95';
     ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(cardX, topY, cardW, topH, 14);
+    drawRoundedRectPath(ctx, cardX, topY, cardW, topH, 14);
     ctx.fill();
     ctx.stroke();
 
@@ -993,11 +1080,11 @@ function exportStubPng() {
     ctx.fillStyle = '#2c2a25';
     ctx.font = '700 42px Georgia, "Songti TC", "Noto Serif TC", serif';
     ctx.textAlign = isRtl ? 'right' : 'left';
-    ctx.fillText(t('voucherTag'), isRtl ? cardX + cardW - 68 : cardX + 68, topY + 72);
+    ctx.fillText(t('voucherTag'), isRtl ? cardX + cardW - 68 : cardX + 68, topY + 72, cardW - 300);
 
     ctx.fillStyle = '#5f594f';
     ctx.font = '400 24px system-ui, -apple-system, sans-serif';
-    ctx.fillText(t('originalCopy'), isRtl ? cardX + cardW - 68 : cardX + 68, topY + 130);
+    ctx.fillText(t('originalCopy'), isRtl ? cardX + cardW - 68 : cardX + 68, topY + 130, cardW - 144);
 
     ctx.font = '600 28px ui-monospace, Menlo, Consolas, monospace';
     ctx.textAlign = isRtl ? 'left' : 'right';
@@ -1014,46 +1101,68 @@ function exportStubPng() {
     ctx.setLineDash([]);
 
     // To row
-    let cursorY = topY + 220;
+    let cursorY = topY + 214;
     const contentX = isRtl ? cardX + cardW - 68 : cardX + 68;
+    const contentW = cardW - 144;
     ctx.textAlign = isRtl ? 'right' : 'left';
     if (payload.t) {
       ctx.fillStyle = '#5f594f';
       ctx.font = '600 24px system-ui, sans-serif';
-      ctx.fillText(t('toLabel') + '  ' + payload.t, contentX, cursorY);
-      cursorY += 60;
+      ctx.fillText(t('toLabel') + '  ' + payload.t, contentX, cursorY, contentW);
+      cursorY += 52;
     }
 
-    // Main body promise text
+    // Main body promise text (auto-scales down so up to 180 chars never truncate)
+    const footerTopY = topY + topH - 196;
+    const noteReserve = payload.m ? 76 : 12;
+    const maxBodyH = Math.max(180, footerTopY - cursorY - noteReserve);
+    const bodyTiers = [
+      { size: 44, lh: 60 },
+      { size: 36, lh: 49 },
+      { size: 30, lh: 41 },
+      { size: 25, lh: 34 },
+      { size: 22, lh: 30 }
+    ];
+    let chosenTier = bodyTiers[bodyTiers.length - 1];
+    let bodyLines = [];
+    for (const tier of bodyTiers) {
+      ctx.font = `600 ${tier.size}px Georgia, "Songti TC", "Noto Serif TC", serif`;
+      const lines = wrapCanvasText(ctx, payload.f, contentW);
+      bodyLines = lines;
+      chosenTier = tier;
+      if (lines.length * tier.lh <= maxBodyH) break;
+    }
     ctx.fillStyle = '#2c2a25';
-    ctx.font = '600 44px Georgia, "Songti TC", "Noto Serif TC", serif';
-    const bodyLines = wrapCanvasText(ctx, payload.f, cardW - 144).slice(0, 5);
+    ctx.font = `600 ${chosenTier.size}px Georgia, "Songti TC", "Noto Serif TC", serif`;
     for (const ln of bodyLines) {
-      ctx.fillText(ln, contentX, cursorY);
-      cursorY += 64;
+      if (cursorY + chosenTier.lh > footerTopY - (payload.m ? 42 : 0)) break;
+      ctx.fillText(ln, contentX, cursorY, contentW);
+      cursorY += chosenTier.lh;
     }
 
     if (payload.m) {
       ctx.fillStyle = '#5f594f';
-      ctx.font = '400 26px system-ui, sans-serif';
-      const noteLines = wrapCanvasText(ctx, payload.m, cardW - 144).slice(0, 2);
-      cursorY += 12;
+      ctx.font = '400 24px system-ui, sans-serif';
+      const noteLines = wrapCanvasText(ctx, payload.m, contentW).slice(0, 2);
+      cursorY += 10;
       for (const ln of noteLines) {
-        ctx.fillText(ln, contentX, cursorY);
-        cursorY += 38;
+        if (cursorY + 32 > footerTopY) break;
+        ctx.fillText(ln, contentX, cursorY, contentW);
+        cursorY += 32;
       }
     }
 
-    // Footer From + Date + Personal Seal
+    // Footer From + Date + Personal Seal (clamped maxWidth so long names never collide with seal)
+    const fromMaxW = cardW - 290;
     ctx.fillStyle = '#5f594f';
     ctx.font = '600 22px system-ui, sans-serif';
-    ctx.fillText(t('fromLabel'), contentX, topY + topH - 178);
+    ctx.fillText(t('fromLabel'), contentX, topY + topH - 178, fromMaxW);
     ctx.fillStyle = '#2c2a25';
     ctx.font = '700 36px Georgia, "Songti TC", "Noto Serif TC", serif';
-    ctx.fillText(payload.s, contentX, topY + topH - 142);
+    ctx.fillText(payload.s, contentX, topY + topH - 142, fromMaxW);
     ctx.fillStyle = '#766f62';
     ctx.font = '400 22px ui-monospace, Menlo, Consolas, monospace';
-    ctx.fillText(payload.d, contentX, topY + topH - 92);
+    ctx.fillText(payload.d, contentX, topY + topH - 92, fromMaxW);
 
     const sealCx = isRtl ? cardX + 148 : cardX + cardW - 148;
     drawSealOnCanvas(ctx, sealCx, topY + topH - 134, 128, payload.c || t('sealFallback'), payload.sh, payload.a ?? -3.2);
@@ -1071,8 +1180,7 @@ function exportStubPng() {
 
     // Stub shadow
     ctx.fillStyle = 'rgba(44, 42, 37, 0.13)';
-    ctx.beginPath();
-    ctx.roundRect(cardX + 6, stubY + 12, cardW, stubH, 14);
+    drawRoundedRectPath(ctx, cardX + 6, stubY + 12, cardW, stubH, 14);
     ctx.fill();
 
     // Stub card with serrated top edge
@@ -1104,8 +1212,7 @@ function exportStubPng() {
     ctx.fillStyle = 'rgba(168, 72, 60, 0.06)';
     ctx.strokeStyle = 'rgba(168, 72, 60, 0.85)';
     ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(-240, -64, 480, 128, 12);
+    drawRoundedRectPath(ctx, -240, -64, 480, 128, 12);
     ctx.fill();
     ctx.stroke();
 
@@ -1113,10 +1220,10 @@ function exportStubPng() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '700 50px Georgia, "Songti TC", "Noto Serif TC", serif';
-    ctx.fillText(t('redeemStamp'), 0, -10);
+    ctx.fillText(t('redeemStamp'), 0, -10, 440);
     ctx.fillStyle = '#5f594f';
     ctx.font = '400 22px system-ui, sans-serif';
-    ctx.fillText(t('redeemSub'), 0, 36);
+    ctx.fillText(t('redeemSub'), 0, 36, 440);
     ctx.restore();
 
     const ref = computeRef(payload);
@@ -1209,6 +1316,7 @@ function translate() {
     el('tornTime').textContent = dict.tornOn + ' ' + formatDateTime(state.tornAt);
   }
   updateFlipBtnLabel();
+  updateWriteNewBtn();
   renderTemplates();
   syncComposerVisuals();
 }

@@ -918,20 +918,57 @@ button:disabled {
   align-items: center;
   gap: 7px;
   min-height: 44px;
+  max-width: calc(100% - 44px);
   padding: 6px 14px;
   margin-inline-start: 16px;
-  background: var(--surface);
+  background: var(--accent);
   border: 1.5px solid var(--accent);
   border-radius: 999px;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 0.86rem;
   font-weight: 600;
   cursor: grab;
   touch-action: none;
   user-select: none;
-  box-shadow: 0 3px 10px -4px rgba(44, 42, 37, 0.25);
+  box-shadow: 0 4px 12px -4px rgba(49, 75, 66, 0.42);
   transform: translateX(var(--handle-x, 0px));
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, box-shadow 200ms ease;
+}
+
+.tear-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tear-handle.is-nudge {
+  animation: tear-nudge 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tear-nudge {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(18px); }
+  75% { transform: translateX(6px); }
+}
+
+[dir="rtl"] .tear-handle.is-nudge {
+  animation-name: tear-nudge-rtl;
+}
+
+@keyframes tear-nudge-rtl {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(-18px); }
+  75% { transform: translateX(-6px); }
+}
+
+@media (max-width: 380px) {
+  .tear-handle {
+    padding: 6px 11px;
+    margin-inline-start: 10px;
+    max-width: calc(100% - 36px);
+    font-size: 0.82rem;
+    gap: 5px;
+  }
 }
 
 .tear-handle.is-dragging {
@@ -1098,15 +1135,15 @@ button:disabled {
   gap: 6px 10px;
 }
 
-/* Non-shifting Floating Toast */
+/* Non-shifting Floating Toast (Top Layer via Popover API) */
 .toast {
   position: fixed;
-  inset-inline: 0;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  margin-inline: auto;
+  inset: auto 0 max(18px, env(safe-area-inset-bottom)) 0;
+  margin: 0 auto;
   width: fit-content;
   max-width: min(92vw, 24rem);
   padding: 10px 16px;
+  border: 0;
   border-radius: 999px;
   background: var(--ink);
   color: var(--surface);
@@ -1118,6 +1155,10 @@ button:disabled {
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.toast:popover-open {
+  display: block;
 }
 
 .toast.is-visible {
@@ -1307,7 +1348,7 @@ pre {
     <header>
       <div class="brand-row">
         <strong id="appTitle">Owe You One</strong>
-        <span class="ver-meta" dir="ltr"><small id="version">v001 · Beta</small> <small class="author-by">by TaiOne</small></span>
+        <span class="ver-meta" dir="ltr"><small id="version">v002 · Beta</small> <small class="author-by">by TaiOne</small></span>
       </div>
       <div class="header-actions">
         <select id="language" aria-label="Language"></select>
@@ -1379,7 +1420,6 @@ pre {
 
           <div class="voucher-foot-note">
             <span id="composerDate" dir="ltr">2026-12-25</span>
-            <span id="composerRef" class="mono-ref" dir="ltr">REF —</span>
           </div>
         </div>
       </article>
@@ -1403,7 +1443,6 @@ pre {
         <div class="share-actions">
           <button id="copyLinkBtn" type="button" class="btn-secondary" data-text="copyLinkBtn">Copy link</button>
           <button id="nativeShareBtn" type="button" class="btn-secondary" data-text="nativeShareBtn" hidden>Share</button>
-          <button id="openPreviewBtn" type="button" class="btn-ghost" data-text="openAsRecipient">Test tear view</button>
         </div>
         <p class="privacy-note" data-text="sharePrivacyNote">Everything is encoded right inside the URL hash — nothing is uploaded to any server.</p>
         <p id="fileProtoNote" class="privacy-note warn-note" data-text="fileProtoWarning" hidden></p>
@@ -1512,7 +1551,7 @@ pre {
       </div>
 
       <div class="action-bar ticket-actions">
-        <button id="savePngBtn" type="button" class="btn-primary">
+        <button id="savePngBtn" type="button" class="btn-primary" hidden>
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
@@ -1533,7 +1572,7 @@ pre {
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog">
@@ -1588,7 +1627,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1701,7 +1740,10 @@ const messages = {
     "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
     "errorNotice": "Something went wrong on this page.",
     "errorReload": "Reload",
-    "errorReset": "Reset preferences"
+    "errorReset": "Reset preferences",
+    "linkCreatedCopiedToast": "IOU link created & copied",
+    "slideHintToast": "Press and slide along the dotted line to tear",
+    "replyVoucherBtn": "Send one back to {name}"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1810,7 +1852,10 @@ const messages = {
     "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
     "errorNotice": "頁面發生未預期的錯誤。",
     "errorReload": "重新載入",
-    "errorReset": "重設偏好"
+    "errorReset": "重設偏好",
+    "linkCreatedCopiedToast": "欠條連結已產生並複製",
+    "slideHintToast": "按住並沿虛線滑動撕下存根",
+    "replyVoucherBtn": "回贈一張給 {name}"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1919,7 +1964,10 @@ const messages = {
     "moreAppsAria": "查看 TaiOne 的其他应用（新标签页打开）",
     "errorNotice": "页面发生未预期的错误。",
     "errorReload": "重新加载",
-    "errorReset": "重置偏好"
+    "errorReset": "重置偏好",
+    "linkCreatedCopiedToast": "欠条链接已生成并复制",
+    "slideHintToast": "按住并沿虚线滑动撕下存根",
+    "replyVoucherBtn": "回赠一张给 {name}"
   },
   "ja": {
     "name": "日本語",
@@ -2028,7 +2076,10 @@ const messages = {
     "moreAppsAria": "TaiOne のほかのアプリを見る（新しいタブ）",
     "errorNotice": "問題が発生しました。",
     "errorReload": "再読み込み",
-    "errorReset": "設定を初期化"
+    "errorReset": "設定を初期化",
+    "linkCreatedCopiedToast": "リンクを作成してコピーしました",
+    "slideHintToast": "点線に沿ってスライドして控えを切り離してください",
+    "replyVoucherBtn": "{name}さんにも1枚贈る"
   },
   "ko": {
     "name": "한국어",
@@ -2137,7 +2188,10 @@ const messages = {
     "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭)",
     "errorNotice": "페이지에서 오류가 발생했습니다.",
     "errorReload": "새로고침",
-    "errorReset": "설정 초기화"
+    "errorReset": "설정 초기화",
+    "linkCreatedCopiedToast": "링크를 만들어 복사했습니다",
+    "slideHintToast": "점선을 따라 밀어서 보관증을 떼어내세요",
+    "replyVoucherBtn": "{name}님에게도 한 장 보내기"
   },
   "es": {
     "name": "Español",
@@ -2246,7 +2300,10 @@ const messages = {
     "moreAppsAria": "Más apps de TaiOne (abre en otra pestaña)",
     "errorNotice": "Ocurrió un error en esta página.",
     "errorReload": "Recargar",
-    "errorReset": "Restablecer"
+    "errorReset": "Restablecer",
+    "linkCreatedCopiedToast": "Enlace creado y copiado",
+    "slideHintToast": "Mantén pulsado y desliza por la línea punteada",
+    "replyVoucherBtn": "Enviar uno de vuelta a {name}"
   },
   "pt": {
     "name": "Português",
@@ -2355,7 +2412,10 @@ const messages = {
     "moreAppsAria": "Mais apps de TaiOne (nova aba)",
     "errorNotice": "Algo deu errado nesta página.",
     "errorReload": "Recarregar",
-    "errorReset": "Redefinir"
+    "errorReset": "Redefinir",
+    "linkCreatedCopiedToast": "Link criado e copiado",
+    "slideHintToast": "Segure e deslize pela linha pontilhada para destacar",
+    "replyVoucherBtn": "Enviar um de volta para {name}"
   },
   "fr": {
     "name": "Français",
@@ -2464,7 +2524,10 @@ const messages = {
     "moreAppsAria": "Autres applis de TaiOne (nouvel onglet)",
     "errorNotice": "Une erreur est survenue.",
     "errorReload": "Recharger",
-    "errorReset": "Réinitialiser"
+    "errorReset": "Réinitialiser",
+    "linkCreatedCopiedToast": "Lien créé et copié",
+    "slideHintToast": "Maintenez et glissez le long des pointillés pour détacher",
+    "replyVoucherBtn": "En renvoyer un à {name}"
   },
   "de": {
     "name": "Deutsch",
@@ -2573,7 +2636,10 @@ const messages = {
     "moreAppsAria": "Weitere Apps von TaiOne (neuer Tab)",
     "errorNotice": "Auf dieser Seite ist ein Fehler aufgetreten.",
     "errorReload": "Neu laden",
-    "errorReset": "Zurücksetzen"
+    "errorReset": "Zurücksetzen",
+    "linkCreatedCopiedToast": "Link erstellt und kopiert",
+    "slideHintToast": "Gedrückt halten und entlang der Linie ziehen",
+    "replyVoucherBtn": "Einen an {name} zurücksenden"
   },
   "it": {
     "name": "Italiano",
@@ -2682,7 +2748,10 @@ const messages = {
     "moreAppsAria": "Altre app di TaiOne (nuova scheda)",
     "errorNotice": "Si è verificato un errore.",
     "errorReload": "Ricarica",
-    "errorReset": "Reimposta"
+    "errorReset": "Reimposta",
+    "linkCreatedCopiedToast": "Link creato e copiato",
+    "slideHintToast": "Tieni premuto e scorri lungo la linea tratteggiata",
+    "replyVoucherBtn": "Inviarne uno a {name}"
   },
   "ru": {
     "name": "Русский",
@@ -2791,7 +2860,10 @@ const messages = {
     "moreAppsAria": "Другие приложения TaiOne (новая вкладка)",
     "errorNotice": "Произошла ошибка.",
     "errorReload": "Перезагрузить",
-    "errorReset": "Сбросить настройки"
+    "errorReset": "Сбросить настройки",
+    "linkCreatedCopiedToast": "Ссылка создана и скопирована",
+    "slideHintToast": "Нажмите и проведите по пунктирной линии, чтобы оторвать",
+    "replyVoucherBtn": "Отправить в ответ для {name}"
   },
   "tr": {
     "name": "Türkçe",
@@ -2900,7 +2972,10 @@ const messages = {
     "moreAppsAria": "TaiOne’ın diğer uygulamaları (yeni sekme)",
     "errorNotice": "Sayfada bir hata oluştu.",
     "errorReload": "Yenile",
-    "errorReset": "Sıfırla"
+    "errorReset": "Sıfırla",
+    "linkCreatedCopiedToast": "Bağlantı oluşturuldu ve kopyalandı",
+    "slideHintToast": "Koparmak için basılı tutup çizgi boyunca kaydırın",
+    "replyVoucherBtn": "{name} için bir tane de sen gönder"
   },
   "ar": {
     "name": "العربية",
@@ -3009,7 +3084,10 @@ const messages = {
     "moreAppsAria": "تطبيقات أخرى من TaiOne (علامة تبويب جديدة)",
     "errorNotice": "حدث خطأ في الصفحة.",
     "errorReload": "إعادة التحميل",
-    "errorReset": "إعادة ضبط"
+    "errorReset": "إعادة ضبط",
+    "linkCreatedCopiedToast": "تم إنشاء الرابط ونسخه",
+    "slideHintToast": "اضغط واسحب على طول الخط المنقط لفصل الكعب",
+    "replyVoucherBtn": "أرسل إيصالاً بالمقابل إلى {name}"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3118,7 +3196,10 @@ const messages = {
     "moreAppsAria": "TaiOne के अन्य ऐप (नया टैब)",
     "errorNotice": "कोई त्रुटि हुई।",
     "errorReload": "फिर से लोड करें",
-    "errorReset": "रीसेट करें"
+    "errorReset": "रीसेट करें",
+    "linkCreatedCopiedToast": "लिंक बन गया और कॉपी हो गया",
+    "slideHintToast": "अलग करने के लिए दबाकर बिंदुओं वाली रेखा पर सरकाएँ",
+    "replyVoucherBtn": "{name} को भी एक पर्ची भेजें"
   },
   "bn": {
     "name": "বাংলা",
@@ -3227,7 +3308,10 @@ const messages = {
     "moreAppsAria": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাব)",
     "errorNotice": "পেজে একটি ত্রুটি হয়েছে।",
     "errorReload": "রিলোড করুন",
-    "errorReset": "রিসেট করুন"
+    "errorReset": "রিসেট করুন",
+    "linkCreatedCopiedToast": "লিংক তৈরি ও কপি হয়েছে",
+    "slideHintToast": "আলাদা করতে চেপে ধরে ডট লাইন বরাবর টানুন",
+    "replyVoucherBtn": "{name}-কেও একটি পাঠান"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3336,7 +3420,10 @@ const messages = {
     "moreAppsAria": "Aplikasi TaiOne lainnya (tab baru)",
     "errorNotice": "Terjadi kesalahan pada halaman ini.",
     "errorReload": "Muat ulang",
-    "errorReset": "Atur ulang"
+    "errorReset": "Atur ulang",
+    "linkCreatedCopiedToast": "Tautan dibuat & disalin",
+    "slideHintToast": "Tekan dan geser sepanjang garis putus-putus untuk menyobek",
+    "replyVoucherBtn": "Kirim balik satu untuk {name}"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3445,7 +3532,10 @@ const messages = {
     "moreAppsAria": "Ứng dụng khác của TaiOne (thẻ mới)",
     "errorNotice": "Đã xảy ra lỗi.",
     "errorReload": "Tải lại",
-    "errorReset": "Đặt lại"
+    "errorReset": "Đặt lại",
+    "linkCreatedCopiedToast": "Đã tạo và sao chép liên kết",
+    "slideHintToast": "Nhấn giữ và trượt dọc theo đường chấm để xé",
+    "replyVoucherBtn": "Gửi lại một phiếu cho {name}"
   },
   "th": {
     "name": "ไทย",
@@ -3554,7 +3644,10 @@ const messages = {
     "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (แท็บใหม่)",
     "errorNotice": "เกิดข้อผิดพลาดบนหน้านี้",
     "errorReload": "โหลดใหม่",
-    "errorReset": "รีเซ็ต"
+    "errorReset": "รีเซ็ต",
+    "linkCreatedCopiedToast": "สร้างและคัดลอกลิงก์แล้ว",
+    "slideHintToast": "กดค้างแล้วเลื่อนตามเส้นประเพื่อฉีกหางตั๋ว",
+    "replyVoucherBtn": "ส่งคืนให้ {name} สักใบ"
   }
 };
 
@@ -3880,18 +3973,32 @@ const foley = (() => {
   return { playStamp, playTearStep, playTearSnap, playPaperFlip, suspendNow };
 })();
 
-// Toast feedback (non-shifting, ~1.8s)
+// Toast feedback (Top Layer via Popover API, non-shifting, ~1.8s)
 let toastTimer = null;
+let toastHideTimer = null;
 const toastEl = el('toast');
 function showToast(text) {
   if (!toastEl) return;
   clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
   toastEl.textContent = text;
   toastEl.hidden = false;
+  if (typeof toastEl.showPopover === 'function') {
+    try {
+      if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+    } catch {}
+  }
   requestAnimationFrame(() => toastEl.classList.add('is-visible'));
   toastTimer = setTimeout(() => {
     toastEl.classList.remove('is-visible');
-    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 220);
+    toastHideTimer = setTimeout(() => {
+      if (typeof toastEl.hidePopover === 'function') {
+        try {
+          if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+        } catch {}
+      }
+      toastEl.hidden = true;
+    }, 220);
   }, 1850);
 }
 
@@ -3944,7 +4051,7 @@ function encodeVoucher(payload) {
 }
 
 function decodeVoucher(b64) {
-  if (!b64 || typeof b64 !== 'string' || b64.length > 1600) return null;
+  if (!b64 || typeof b64 !== 'string' || b64.length > 2400) return null;
   if (!/^[A-Za-z0-9_-]+$/.test(b64)) return null;
   try {
     const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
@@ -3979,7 +4086,9 @@ function decodeVoucher(b64) {
 
 function buildShareUrl(payload) {
   const hash = '#v=' + encodeVoucher(payload);
-  const base = location.href.split('#')[0];
+  const base = location.protocol === 'file:'
+    ? location.href.split('#')[0]
+    : (location.origin + location.pathname);
   return base + hash;
 }
 
@@ -4058,12 +4167,11 @@ function syncComposerVisuals() {
 
   el('shapeIconRect').hidden = state.sealShape === 'rd';
   el('shapeIconCircle').hidden = state.sealShape !== 'rd';
+  const shapeLabel = state.sealShape === 'rd' ? t('sealShapeRound') : t('sealShapeSquare');
   el('sealShapeBtn').dataset.shape = state.sealShape;
   el('sealShapeBtn').setAttribute('aria-pressed', String(state.sealShape === 'rd'));
-  el('sealShapeBtn').setAttribute('aria-label', state.sealShape === 'rd' ? t('sealShapeRound') : t('sealShapeSquare'));
-
-  const payload = currentComposerPayload();
-  el('composerRef').textContent = payload.f ? 'REF ' + computeRef(payload) : 'REF —';
+  el('sealShapeBtn').setAttribute('aria-label', shapeLabel);
+  el('sealShapeBtn').setAttribute('title', shapeLabel);
 }
 
 function renderTemplates() {
@@ -4136,7 +4244,7 @@ function requireForText() {
   return true;
 }
 
-el('createLinkBtn').onclick = () => {
+el('createLinkBtn').onclick = async () => {
   if (!requireForText()) return;
   if (!state.stamped) {
     state.stamped = true;
@@ -4151,7 +4259,8 @@ el('createLinkBtn').onclick = () => {
   el('sharePanel').hidden = false;
   el('nativeShareBtn').hidden = typeof navigator.share !== 'function';
   el('fileProtoNote').hidden = location.protocol !== 'file:';
-  showToast(t('linkCreatedToast'));
+  const copied = await copyText(url, true);
+  showToast(copied ? t('linkCreatedCopiedToast') : t('linkCreatedToast'));
 };
 
 el('copyLinkBtn').onclick = () => copyText(el('shareUrl').value || state.shareReadyUrl);
@@ -4181,18 +4290,13 @@ el('previewBtn').onclick = () => {
   openTicketView(currentComposerPayload(), true);
 };
 
-el('openPreviewBtn').onclick = () => {
-  if (!requireForText()) return;
-  openTicketView(currentComposerPayload(), true);
-};
-
-async function copyText(text) {
-  if (!text) return;
+async function copyText(text, silent = false) {
+  if (!text) return false;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
-      showToast(t('copiedToast'));
-      return;
+      if (!silent) showToast(t('copiedToast'));
+      return true;
     }
   } catch {
     // Fallback below
@@ -4207,9 +4311,11 @@ async function copyText(text) {
     tmp.select();
     const ok = document.execCommand('copy');
     document.body.removeChild(tmp);
-    showToast(ok ? t('copiedToast') : t('copyFailedToast'));
+    if (!silent) showToast(ok ? t('copiedToast') : t('copyFailedToast'));
+    return Boolean(ok);
   } catch {
-    showToast(t('copyFailedToast'));
+    if (!silent) showToast(t('copyFailedToast'));
+    return false;
   }
 }
 
@@ -4222,6 +4328,7 @@ const tearSeam = el('tearSeam');
 let tearProgress = 0;
 let dragging = false;
 let dragStartX = 0;
+let dragMaxDx = 0;
 let maxDragPx = 220;
 let lastStepProgress = 0;
 
@@ -4236,7 +4343,28 @@ function updateTearVisuals(p) {
 function measureMaxDrag() {
   const seamW = tearSeam.getBoundingClientRect().width || 300;
   const handleW = tearSlider.getBoundingClientRect().width || 140;
-  maxDragPx = Math.max(96, seamW - handleW - 32);
+  maxDragPx = Math.max(24, seamW - handleW - 24);
+}
+
+function getReplySenderName() {
+  const s = (state.activeTicket?.s || '').trim();
+  if (!s || s === '—') return '';
+  for (const dict of Object.values(messages)) {
+    if (dict.defaultFrom && s === dict.defaultFrom) return '';
+  }
+  return s;
+}
+
+function updateWriteNewBtn() {
+  const btn = el('writeNewBtn');
+  if (!btn) return;
+  btn.hidden = state.preview;
+  if (!state.preview && state.torn) {
+    const sender = getReplySenderName();
+    btn.textContent = sender ? t('replyVoucherBtn').replace('{name}', sender) : t('writeNewBtn');
+  } else {
+    btn.textContent = t('writeNewBtn');
+  }
 }
 
 function completeTear(silent = false) {
@@ -4251,9 +4379,11 @@ function completeTear(silent = false) {
   ticketStack.classList.remove('is-dragging');
   ticketStack.classList.add('is-torn');
   el('tornTime').textContent = t('tornOn') + ' ' + formatDateTime(state.tornAt);
+  el('savePngBtn').hidden = false;
   el('flipStubBtn').hidden = false;
   el('untearBtn').hidden = !state.preview;
   el('localTornNote').hidden = state.preview;
+  updateWriteNewBtn();
   if (!silent) {
     foley.playTearSnap();
     setTimeout(() => {
@@ -4277,11 +4407,13 @@ function resetTearState() {
   state.flipped = false;
   ticketStack.classList.remove('is-torn', 'is-dragging');
   stubCard.classList.remove('is-flipped');
+  el('savePngBtn').hidden = true;
   el('flipStubBtn').hidden = true;
   el('untearBtn').hidden = true;
   el('localTornNote').hidden = true;
   updateTearVisuals(0);
   updateFlipBtnLabel();
+  updateWriteNewBtn();
 }
 
 function updateFlipBtnLabel() {
@@ -4346,11 +4478,12 @@ function openComposerView(clearHash = true) {
 el('backToEditBtn').onclick = () => openComposerView(false);
 el('writeNewBtn').onclick = () => {
   if (!state.preview) {
+    const replyTo = state.torn ? getReplySenderName() : '';
     state.serial = randomSerial();
     state.date = todayIso();
     state.stamped = false;
     state.selectedTpl = null;
-    el('toInput').value = '';
+    el('toInput').value = replyTo;
     el('forInput').value = '';
     el('noteInput').value = '';
     el('sharePanel').hidden = true;
@@ -4385,7 +4518,9 @@ tearSlider.addEventListener('pointerdown', event => {
   measureMaxDrag();
   dragging = true;
   dragStartX = event.clientX;
+  dragMaxDx = 0;
   lastStepProgress = tearProgress;
+  tearSlider.classList.remove('is-nudge');
   tearSlider.classList.add('is-dragging');
   ticketStack.classList.add('is-dragging');
   try { tearSlider.setPointerCapture(event.pointerId); } catch {}
@@ -4395,6 +4530,7 @@ tearSlider.addEventListener('pointermove', event => {
   if (!dragging || state.torn) return;
   const isRtl = document.documentElement.dir === 'rtl';
   const rawDx = isRtl ? (dragStartX - event.clientX) : (event.clientX - dragStartX);
+  dragMaxDx = Math.max(dragMaxDx, Math.abs(rawDx));
   const nextP = Math.max(0, Math.min(1, rawDx / maxDragPx));
   updateTearVisuals(nextP);
   if (Math.abs(nextP - lastStepProgress) > 0.085 && nextP > 0.06) {
@@ -4419,8 +4555,16 @@ function endDrag(event) {
     completeTear(false);
   } else {
     updateTearVisuals(0);
+    if (dragMaxDx < 8) {
+      tearSlider.classList.remove('is-nudge');
+      void tearSlider.offsetWidth;
+      tearSlider.classList.add('is-nudge');
+      showToast(t('slideHintToast'));
+    }
   }
 }
+
+tearSlider.addEventListener('animationend', () => tearSlider.classList.remove('is-nudge'));
 
 tearSlider.addEventListener('pointerup', endDrag);
 tearSlider.addEventListener('pointercancel', endDrag);
@@ -4457,22 +4601,62 @@ window.addEventListener('resize', () => {
 });
 
 // Canvas 2D High-Res Vintage Keepsake Stub PNG Exporter
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(x, y, w, h, radius);
+    return;
+  }
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
 function wrapCanvasText(ctx, text, maxWidth) {
   const lines = [];
   const paragraphs = String(text || '').split('\n');
   for (const para of paragraphs) {
     if (!para) { lines.push(''); continue; }
+    // Tokenize into whitespace-preserving words for Latin/space-separated scripts,
+    // while keeping CJK characters individually breakable.
+    const tokens = para.match(/(\s+|[^\s\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]+|[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af])/gu) || [...para];
     let line = '';
-    for (const ch of [...para]) {
-      const test = line + ch;
-      if (ctx.measureText(test).width > maxWidth && line) {
-        lines.push(line);
-        line = ch;
-      } else {
+    for (const token of tokens) {
+      const test = line + token;
+      if (ctx.measureText(test).width <= maxWidth) {
         line = test;
+        continue;
+      }
+      if (line.trim()) {
+        lines.push(line.trimEnd());
+        line = token.trimStart();
+        if (!line) continue;
+      } else {
+        line = token;
+      }
+      // Fallback: break an overly long single word character by character
+      if (ctx.measureText(line).width > maxWidth) {
+        let piece = '';
+        for (const ch of [...line]) {
+          if (ctx.measureText(piece + ch).width > maxWidth && piece) {
+            lines.push(piece);
+            piece = ch;
+          } else {
+            piece += ch;
+          }
+        }
+        line = piece;
       }
     }
-    if (line) lines.push(line);
+    if (line.trim() || !lines.length) lines.push(line.trimEnd());
   }
   return lines;
 }
@@ -4495,13 +4679,11 @@ function drawSealOnCanvas(ctx, cx, cy, size, char, shape, angleDeg) {
     ctx.arc(0, 0, half - 9, 0, Math.PI * 2);
     ctx.stroke();
   } else {
-    ctx.beginPath();
-    ctx.roundRect(-half, -half, size, size, 12);
+    drawRoundedRectPath(ctx, -half, -half, size, size, 12);
     ctx.fill();
     ctx.stroke();
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(-half + 9, -half + 9, size - 18, size - 18, 7);
+    drawRoundedRectPath(ctx, -half + 9, -half + 9, size - 18, size - 18, 7);
     ctx.stroke();
   }
   ctx.fillStyle = 'rgba(168, 72, 60, 0.9)';
@@ -4546,16 +4728,14 @@ function exportStubPng() {
 
     // Shadow under main slip
     ctx.fillStyle = 'rgba(44, 42, 37, 0.12)';
-    ctx.beginPath();
-    ctx.roundRect(cardX + 6, topY + 10, cardW, topH, 16);
+    drawRoundedRectPath(ctx, cardX + 6, topY + 10, cardW, topH, 16);
     ctx.fill();
 
     // Main voucher slip
     ctx.fillStyle = '#fbf8f1';
     ctx.strokeStyle = '#b6aa95';
     ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(cardX, topY, cardW, topH, 14);
+    drawRoundedRectPath(ctx, cardX, topY, cardW, topH, 14);
     ctx.fill();
     ctx.stroke();
 
@@ -4572,11 +4752,11 @@ function exportStubPng() {
     ctx.fillStyle = '#2c2a25';
     ctx.font = '700 42px Georgia, "Songti TC", "Noto Serif TC", serif';
     ctx.textAlign = isRtl ? 'right' : 'left';
-    ctx.fillText(t('voucherTag'), isRtl ? cardX + cardW - 68 : cardX + 68, topY + 72);
+    ctx.fillText(t('voucherTag'), isRtl ? cardX + cardW - 68 : cardX + 68, topY + 72, cardW - 300);
 
     ctx.fillStyle = '#5f594f';
     ctx.font = '400 24px system-ui, -apple-system, sans-serif';
-    ctx.fillText(t('originalCopy'), isRtl ? cardX + cardW - 68 : cardX + 68, topY + 130);
+    ctx.fillText(t('originalCopy'), isRtl ? cardX + cardW - 68 : cardX + 68, topY + 130, cardW - 144);
 
     ctx.font = '600 28px ui-monospace, Menlo, Consolas, monospace';
     ctx.textAlign = isRtl ? 'left' : 'right';
@@ -4593,46 +4773,68 @@ function exportStubPng() {
     ctx.setLineDash([]);
 
     // To row
-    let cursorY = topY + 220;
+    let cursorY = topY + 214;
     const contentX = isRtl ? cardX + cardW - 68 : cardX + 68;
+    const contentW = cardW - 144;
     ctx.textAlign = isRtl ? 'right' : 'left';
     if (payload.t) {
       ctx.fillStyle = '#5f594f';
       ctx.font = '600 24px system-ui, sans-serif';
-      ctx.fillText(t('toLabel') + '  ' + payload.t, contentX, cursorY);
-      cursorY += 60;
+      ctx.fillText(t('toLabel') + '  ' + payload.t, contentX, cursorY, contentW);
+      cursorY += 52;
     }
 
-    // Main body promise text
+    // Main body promise text (auto-scales down so up to 180 chars never truncate)
+    const footerTopY = topY + topH - 196;
+    const noteReserve = payload.m ? 76 : 12;
+    const maxBodyH = Math.max(180, footerTopY - cursorY - noteReserve);
+    const bodyTiers = [
+      { size: 44, lh: 60 },
+      { size: 36, lh: 49 },
+      { size: 30, lh: 41 },
+      { size: 25, lh: 34 },
+      { size: 22, lh: 30 }
+    ];
+    let chosenTier = bodyTiers[bodyTiers.length - 1];
+    let bodyLines = [];
+    for (const tier of bodyTiers) {
+      ctx.font = `600 ${tier.size}px Georgia, "Songti TC", "Noto Serif TC", serif`;
+      const lines = wrapCanvasText(ctx, payload.f, contentW);
+      bodyLines = lines;
+      chosenTier = tier;
+      if (lines.length * tier.lh <= maxBodyH) break;
+    }
     ctx.fillStyle = '#2c2a25';
-    ctx.font = '600 44px Georgia, "Songti TC", "Noto Serif TC", serif';
-    const bodyLines = wrapCanvasText(ctx, payload.f, cardW - 144).slice(0, 5);
+    ctx.font = `600 ${chosenTier.size}px Georgia, "Songti TC", "Noto Serif TC", serif`;
     for (const ln of bodyLines) {
-      ctx.fillText(ln, contentX, cursorY);
-      cursorY += 64;
+      if (cursorY + chosenTier.lh > footerTopY - (payload.m ? 42 : 0)) break;
+      ctx.fillText(ln, contentX, cursorY, contentW);
+      cursorY += chosenTier.lh;
     }
 
     if (payload.m) {
       ctx.fillStyle = '#5f594f';
-      ctx.font = '400 26px system-ui, sans-serif';
-      const noteLines = wrapCanvasText(ctx, payload.m, cardW - 144).slice(0, 2);
-      cursorY += 12;
+      ctx.font = '400 24px system-ui, sans-serif';
+      const noteLines = wrapCanvasText(ctx, payload.m, contentW).slice(0, 2);
+      cursorY += 10;
       for (const ln of noteLines) {
-        ctx.fillText(ln, contentX, cursorY);
-        cursorY += 38;
+        if (cursorY + 32 > footerTopY) break;
+        ctx.fillText(ln, contentX, cursorY, contentW);
+        cursorY += 32;
       }
     }
 
-    // Footer From + Date + Personal Seal
+    // Footer From + Date + Personal Seal (clamped maxWidth so long names never collide with seal)
+    const fromMaxW = cardW - 290;
     ctx.fillStyle = '#5f594f';
     ctx.font = '600 22px system-ui, sans-serif';
-    ctx.fillText(t('fromLabel'), contentX, topY + topH - 178);
+    ctx.fillText(t('fromLabel'), contentX, topY + topH - 178, fromMaxW);
     ctx.fillStyle = '#2c2a25';
     ctx.font = '700 36px Georgia, "Songti TC", "Noto Serif TC", serif';
-    ctx.fillText(payload.s, contentX, topY + topH - 142);
+    ctx.fillText(payload.s, contentX, topY + topH - 142, fromMaxW);
     ctx.fillStyle = '#766f62';
     ctx.font = '400 22px ui-monospace, Menlo, Consolas, monospace';
-    ctx.fillText(payload.d, contentX, topY + topH - 92);
+    ctx.fillText(payload.d, contentX, topY + topH - 92, fromMaxW);
 
     const sealCx = isRtl ? cardX + 148 : cardX + cardW - 148;
     drawSealOnCanvas(ctx, sealCx, topY + topH - 134, 128, payload.c || t('sealFallback'), payload.sh, payload.a ?? -3.2);
@@ -4650,8 +4852,7 @@ function exportStubPng() {
 
     // Stub shadow
     ctx.fillStyle = 'rgba(44, 42, 37, 0.13)';
-    ctx.beginPath();
-    ctx.roundRect(cardX + 6, stubY + 12, cardW, stubH, 14);
+    drawRoundedRectPath(ctx, cardX + 6, stubY + 12, cardW, stubH, 14);
     ctx.fill();
 
     // Stub card with serrated top edge
@@ -4683,8 +4884,7 @@ function exportStubPng() {
     ctx.fillStyle = 'rgba(168, 72, 60, 0.06)';
     ctx.strokeStyle = 'rgba(168, 72, 60, 0.85)';
     ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(-240, -64, 480, 128, 12);
+    drawRoundedRectPath(ctx, -240, -64, 480, 128, 12);
     ctx.fill();
     ctx.stroke();
 
@@ -4692,10 +4892,10 @@ function exportStubPng() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '700 50px Georgia, "Songti TC", "Noto Serif TC", serif';
-    ctx.fillText(t('redeemStamp'), 0, -10);
+    ctx.fillText(t('redeemStamp'), 0, -10, 440);
     ctx.fillStyle = '#5f594f';
     ctx.font = '400 22px system-ui, sans-serif';
-    ctx.fillText(t('redeemSub'), 0, 36);
+    ctx.fillText(t('redeemSub'), 0, 36, 440);
     ctx.restore();
 
     const ref = computeRef(payload);
@@ -4788,6 +4988,7 @@ function translate() {
     el('tornTime').textContent = dict.tornOn + ' ' + formatDateTime(state.tornAt);
   }
   updateFlipBtnLabel();
+  updateWriteNewBtn();
   renderTemplates();
   syncComposerVisuals();
 }

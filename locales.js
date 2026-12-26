@@ -108,7 +108,10 @@ const messages = {
     "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
     "errorNotice": "Something went wrong on this page.",
     "errorReload": "Reload",
-    "errorReset": "Reset preferences"
+    "errorReset": "Reset preferences",
+    "linkCreatedCopiedToast": "IOU link created & copied",
+    "slideHintToast": "Press and slide along the dotted line to tear",
+    "replyVoucherBtn": "Send one back to {name}"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -217,7 +220,10 @@ const messages = {
     "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
     "errorNotice": "頁面發生未預期的錯誤。",
     "errorReload": "重新載入",
-    "errorReset": "重設偏好"
+    "errorReset": "重設偏好",
+    "linkCreatedCopiedToast": "欠條連結已產生並複製",
+    "slideHintToast": "按住並沿虛線滑動撕下存根",
+    "replyVoucherBtn": "回贈一張給 {name}"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -326,7 +332,10 @@ const messages = {
     "moreAppsAria": "查看 TaiOne 的其他应用（新标签页打开）",
     "errorNotice": "页面发生未预期的错误。",
     "errorReload": "重新加载",
-    "errorReset": "重置偏好"
+    "errorReset": "重置偏好",
+    "linkCreatedCopiedToast": "欠条链接已生成并复制",
+    "slideHintToast": "按住并沿虚线滑动撕下存根",
+    "replyVoucherBtn": "回赠一张给 {name}"
   },
   "ja": {
     "name": "日本語",
@@ -435,7 +444,10 @@ const messages = {
     "moreAppsAria": "TaiOne のほかのアプリを見る（新しいタブ）",
     "errorNotice": "問題が発生しました。",
     "errorReload": "再読み込み",
-    "errorReset": "設定を初期化"
+    "errorReset": "設定を初期化",
+    "linkCreatedCopiedToast": "リンクを作成してコピーしました",
+    "slideHintToast": "点線に沿ってスライドして控えを切り離してください",
+    "replyVoucherBtn": "{name}さんにも1枚贈る"
   },
   "ko": {
     "name": "한국어",
@@ -544,7 +556,10 @@ const messages = {
     "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭)",
     "errorNotice": "페이지에서 오류가 발생했습니다.",
     "errorReload": "새로고침",
-    "errorReset": "설정 초기화"
+    "errorReset": "설정 초기화",
+    "linkCreatedCopiedToast": "링크를 만들어 복사했습니다",
+    "slideHintToast": "점선을 따라 밀어서 보관증을 떼어내세요",
+    "replyVoucherBtn": "{name}님에게도 한 장 보내기"
   },
   "es": {
     "name": "Español",
@@ -653,7 +668,10 @@ const messages = {
     "moreAppsAria": "Más apps de TaiOne (abre en otra pestaña)",
     "errorNotice": "Ocurrió un error en esta página.",
     "errorReload": "Recargar",
-    "errorReset": "Restablecer"
+    "errorReset": "Restablecer",
+    "linkCreatedCopiedToast": "Enlace creado y copiado",
+    "slideHintToast": "Mantén pulsado y desliza por la línea punteada",
+    "replyVoucherBtn": "Enviar uno de vuelta a {name}"
   },
   "pt": {
     "name": "Português",
@@ -762,7 +780,10 @@ const messages = {
     "moreAppsAria": "Mais apps de TaiOne (nova aba)",
     "errorNotice": "Algo deu errado nesta página.",
     "errorReload": "Recarregar",
-    "errorReset": "Redefinir"
+    "errorReset": "Redefinir",
+    "linkCreatedCopiedToast": "Link criado e copiado",
+    "slideHintToast": "Segure e deslize pela linha pontilhada para destacar",
+    "replyVoucherBtn": "Enviar um de volta para {name}"
   },
   "fr": {
     "name": "Français",
@@ -871,7 +892,10 @@ const messages = {
     "moreAppsAria": "Autres applis de TaiOne (nouvel onglet)",
     "errorNotice": "Une erreur est survenue.",
     "errorReload": "Recharger",
-    "errorReset": "Réinitialiser"
+    "errorReset": "Réinitialiser",
+    "linkCreatedCopiedToast": "Lien créé et copié",
+    "slideHintToast": "Maintenez et glissez le long des pointillés pour détacher",
+    "replyVoucherBtn": "En renvoyer un à {name}"
   },
   "de": {
     "name": "Deutsch",
@@ -980,7 +1004,10 @@ const messages = {
     "moreAppsAria": "Weitere Apps von TaiOne (neuer Tab)",
     "errorNotice": "Auf dieser Seite ist ein Fehler aufgetreten.",
     "errorReload": "Neu laden",
-    "errorReset": "Zurücksetzen"
+    "errorReset": "Zurücksetzen",
+    "linkCreatedCopiedToast": "Link erstellt und kopiert",
+    "slideHintToast": "Gedrückt halten und entlang der Linie ziehen",
+    "replyVoucherBtn": "Einen an {name} zurücksenden"
   },
   "it": {
     "name": "Italiano",
@@ -1089,7 +1116,10 @@ const messages = {
     "moreAppsAria": "Altre app di TaiOne (nuova scheda)",
     "errorNotice": "Si è verificato un errore.",
     "errorReload": "Ricarica",
-    "errorReset": "Reimposta"
+    "errorReset": "Reimposta",
+    "linkCreatedCopiedToast": "Link creato e copiato",
+    "slideHintToast": "Tieni premuto e scorri lungo la linea tratteggiata",
+    "replyVoucherBtn": "Inviarne uno a {name}"
   },
   "ru": {
     "name": "Русский",
@@ -1198,7 +1228,10 @@ const messages = {
     "moreAppsAria": "Другие приложения TaiOne (новая вкладка)",
     "errorNotice": "Произошла ошибка.",
     "errorReload": "Перезагрузить",
-    "errorReset": "Сбросить настройки"
+    "errorReset": "Сбросить настройки",
+    "linkCreatedCopiedToast": "Ссылка создана и скопирована",
+    "slideHintToast": "Нажмите и проведите по пунктирной линии, чтобы оторвать",
+    "replyVoucherBtn": "Отправить в ответ для {name}"
   },
   "tr": {
     "name": "Türkçe",
@@ -1307,7 +1340,10 @@ const messages = {
     "moreAppsAria": "TaiOne’ın diğer uygulamaları (yeni sekme)",
     "errorNotice": "Sayfada bir hata oluştu.",
     "errorReload": "Yenile",
-    "errorReset": "Sıfırla"
+    "errorReset": "Sıfırla",
+    "linkCreatedCopiedToast": "Bağlantı oluşturuldu ve kopyalandı",
+    "slideHintToast": "Koparmak için basılı tutup çizgi boyunca kaydırın",
+    "replyVoucherBtn": "{name} için bir tane de sen gönder"
   },
   "ar": {
     "name": "العربية",
@@ -1416,7 +1452,10 @@ const messages = {
     "moreAppsAria": "تطبيقات أخرى من TaiOne (علامة تبويب جديدة)",
     "errorNotice": "حدث خطأ في الصفحة.",
     "errorReload": "إعادة التحميل",
-    "errorReset": "إعادة ضبط"
+    "errorReset": "إعادة ضبط",
+    "linkCreatedCopiedToast": "تم إنشاء الرابط ونسخه",
+    "slideHintToast": "اضغط واسحب على طول الخط المنقط لفصل الكعب",
+    "replyVoucherBtn": "أرسل إيصالاً بالمقابل إلى {name}"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1525,7 +1564,10 @@ const messages = {
     "moreAppsAria": "TaiOne के अन्य ऐप (नया टैब)",
     "errorNotice": "कोई त्रुटि हुई।",
     "errorReload": "फिर से लोड करें",
-    "errorReset": "रीसेट करें"
+    "errorReset": "रीसेट करें",
+    "linkCreatedCopiedToast": "लिंक बन गया और कॉपी हो गया",
+    "slideHintToast": "अलग करने के लिए दबाकर बिंदुओं वाली रेखा पर सरकाएँ",
+    "replyVoucherBtn": "{name} को भी एक पर्ची भेजें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1634,7 +1676,10 @@ const messages = {
     "moreAppsAria": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাব)",
     "errorNotice": "পেজে একটি ত্রুটি হয়েছে।",
     "errorReload": "রিলোড করুন",
-    "errorReset": "রিসেট করুন"
+    "errorReset": "রিসেট করুন",
+    "linkCreatedCopiedToast": "লিংক তৈরি ও কপি হয়েছে",
+    "slideHintToast": "আলাদা করতে চেপে ধরে ডট লাইন বরাবর টানুন",
+    "replyVoucherBtn": "{name}-কেও একটি পাঠান"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1743,7 +1788,10 @@ const messages = {
     "moreAppsAria": "Aplikasi TaiOne lainnya (tab baru)",
     "errorNotice": "Terjadi kesalahan pada halaman ini.",
     "errorReload": "Muat ulang",
-    "errorReset": "Atur ulang"
+    "errorReset": "Atur ulang",
+    "linkCreatedCopiedToast": "Tautan dibuat & disalin",
+    "slideHintToast": "Tekan dan geser sepanjang garis putus-putus untuk menyobek",
+    "replyVoucherBtn": "Kirim balik satu untuk {name}"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1852,7 +1900,10 @@ const messages = {
     "moreAppsAria": "Ứng dụng khác của TaiOne (thẻ mới)",
     "errorNotice": "Đã xảy ra lỗi.",
     "errorReload": "Tải lại",
-    "errorReset": "Đặt lại"
+    "errorReset": "Đặt lại",
+    "linkCreatedCopiedToast": "Đã tạo và sao chép liên kết",
+    "slideHintToast": "Nhấn giữ và trượt dọc theo đường chấm để xé",
+    "replyVoucherBtn": "Gửi lại một phiếu cho {name}"
   },
   "th": {
     "name": "ไทย",
@@ -1961,7 +2012,10 @@ const messages = {
     "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (แท็บใหม่)",
     "errorNotice": "เกิดข้อผิดพลาดบนหน้านี้",
     "errorReload": "โหลดใหม่",
-    "errorReset": "รีเซ็ต"
+    "errorReset": "รีเซ็ต",
+    "linkCreatedCopiedToast": "สร้างและคัดลอกลิงก์แล้ว",
+    "slideHintToast": "กดค้างแล้วเลื่อนตามเส้นประเพื่อฉีกหางตั๋ว",
+    "replyVoucherBtn": "ส่งคืนให้ {name} สักใบ"
   }
 };
 

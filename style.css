@@ -904,20 +904,57 @@ button:disabled {
   align-items: center;
   gap: 7px;
   min-height: 44px;
+  max-width: calc(100% - 44px);
   padding: 6px 14px;
   margin-inline-start: 16px;
-  background: var(--surface);
+  background: var(--accent);
   border: 1.5px solid var(--accent);
   border-radius: 999px;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 0.86rem;
   font-weight: 600;
   cursor: grab;
   touch-action: none;
   user-select: none;
-  box-shadow: 0 3px 10px -4px rgba(44, 42, 37, 0.25);
+  box-shadow: 0 4px 12px -4px rgba(49, 75, 66, 0.42);
   transform: translateX(var(--handle-x, 0px));
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, box-shadow 200ms ease;
+}
+
+.tear-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tear-handle.is-nudge {
+  animation: tear-nudge 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tear-nudge {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(18px); }
+  75% { transform: translateX(6px); }
+}
+
+[dir="rtl"] .tear-handle.is-nudge {
+  animation-name: tear-nudge-rtl;
+}
+
+@keyframes tear-nudge-rtl {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(-18px); }
+  75% { transform: translateX(-6px); }
+}
+
+@media (max-width: 380px) {
+  .tear-handle {
+    padding: 6px 11px;
+    margin-inline-start: 10px;
+    max-width: calc(100% - 36px);
+    font-size: 0.82rem;
+    gap: 5px;
+  }
 }
 
 .tear-handle.is-dragging {
@@ -1084,15 +1121,15 @@ button:disabled {
   gap: 6px 10px;
 }
 
-/* Non-shifting Floating Toast */
+/* Non-shifting Floating Toast (Top Layer via Popover API) */
 .toast {
   position: fixed;
-  inset-inline: 0;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  margin-inline: auto;
+  inset: auto 0 max(18px, env(safe-area-inset-bottom)) 0;
+  margin: 0 auto;
   width: fit-content;
   max-width: min(92vw, 24rem);
   padding: 10px 16px;
+  border: 0;
   border-radius: 999px;
   background: var(--ink);
   color: var(--surface);
@@ -1104,6 +1141,10 @@ button:disabled {
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.toast:popover-open {
+  display: block;
 }
 
 .toast.is-visible {
