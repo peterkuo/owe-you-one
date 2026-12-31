@@ -111,7 +111,8 @@ const messages = {
     "errorReset": "Reset preferences",
     "linkCreatedCopiedToast": "IOU link created & copied",
     "slideHintToast": "Press and slide along the dotted line to tear",
-    "replyVoucherBtn": "Send one back to {name}"
+    "replyVoucherBtn": "Send one back to {name}",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -223,7 +224,8 @@ const messages = {
     "errorReset": "重設偏好",
     "linkCreatedCopiedToast": "欠條連結已產生並複製",
     "slideHintToast": "按住並沿虛線滑動撕下存根",
-    "replyVoucherBtn": "回贈一張給 {name}"
+    "replyVoucherBtn": "回贈一張給 {name}",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -335,7 +337,8 @@ const messages = {
     "errorReset": "重置偏好",
     "linkCreatedCopiedToast": "欠条链接已生成并复制",
     "slideHintToast": "按住并沿虚线滑动撕下存根",
-    "replyVoucherBtn": "回赠一张给 {name}"
+    "replyVoucherBtn": "回赠一张给 {name}",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -447,7 +450,8 @@ const messages = {
     "errorReset": "設定を初期化",
     "linkCreatedCopiedToast": "リンクを作成してコピーしました",
     "slideHintToast": "点線に沿ってスライドして控えを切り離してください",
-    "replyVoucherBtn": "{name}さんにも1枚贈る"
+    "replyVoucherBtn": "{name}さんにも1枚贈る",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -559,7 +563,8 @@ const messages = {
     "errorReset": "설정 초기화",
     "linkCreatedCopiedToast": "링크를 만들어 복사했습니다",
     "slideHintToast": "점선을 따라 밀어서 보관증을 떼어내세요",
-    "replyVoucherBtn": "{name}님에게도 한 장 보내기"
+    "replyVoucherBtn": "{name}님에게도 한 장 보내기",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -671,7 +676,8 @@ const messages = {
     "errorReset": "Restablecer",
     "linkCreatedCopiedToast": "Enlace creado y copiado",
     "slideHintToast": "Mantén pulsado y desliza por la línea punteada",
-    "replyVoucherBtn": "Enviar uno de vuelta a {name}"
+    "replyVoucherBtn": "Enviar uno de vuelta a {name}",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -783,7 +789,8 @@ const messages = {
     "errorReset": "Redefinir",
     "linkCreatedCopiedToast": "Link criado e copiado",
     "slideHintToast": "Segure e deslize pela linha pontilhada para destacar",
-    "replyVoucherBtn": "Enviar um de volta para {name}"
+    "replyVoucherBtn": "Enviar um de volta para {name}",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -895,7 +902,8 @@ const messages = {
     "errorReset": "Réinitialiser",
     "linkCreatedCopiedToast": "Lien créé et copié",
     "slideHintToast": "Maintenez et glissez le long des pointillés pour détacher",
-    "replyVoucherBtn": "En renvoyer un à {name}"
+    "replyVoucherBtn": "En renvoyer un à {name}",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -1007,7 +1015,8 @@ const messages = {
     "errorReset": "Zurücksetzen",
     "linkCreatedCopiedToast": "Link erstellt und kopiert",
     "slideHintToast": "Gedrückt halten und entlang der Linie ziehen",
-    "replyVoucherBtn": "Einen an {name} zurücksenden"
+    "replyVoucherBtn": "Einen an {name} zurücksenden",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1119,7 +1128,8 @@ const messages = {
     "errorReset": "Reimposta",
     "linkCreatedCopiedToast": "Link creato e copiato",
     "slideHintToast": "Tieni premuto e scorri lungo la linea tratteggiata",
-    "replyVoucherBtn": "Inviarne uno a {name}"
+    "replyVoucherBtn": "Inviarne uno a {name}",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1231,7 +1241,8 @@ const messages = {
     "errorReset": "Сбросить настройки",
     "linkCreatedCopiedToast": "Ссылка создана и скопирована",
     "slideHintToast": "Нажмите и проведите по пунктирной линии, чтобы оторвать",
-    "replyVoucherBtn": "Отправить в ответ для {name}"
+    "replyVoucherBtn": "Отправить в ответ для {name}",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1343,7 +1354,8 @@ const messages = {
     "errorReset": "Sıfırla",
     "linkCreatedCopiedToast": "Bağlantı oluşturuldu ve kopyalandı",
     "slideHintToast": "Koparmak için basılı tutup çizgi boyunca kaydırın",
-    "replyVoucherBtn": "{name} için bir tane de sen gönder"
+    "replyVoucherBtn": "{name} için bir tane de sen gönder",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1455,7 +1467,8 @@ const messages = {
     "errorReset": "إعادة ضبط",
     "linkCreatedCopiedToast": "تم إنشاء الرابط ونسخه",
     "slideHintToast": "اضغط واسحب على طول الخط المنقط لفصل الكعب",
-    "replyVoucherBtn": "أرسل إيصالاً بالمقابل إلى {name}"
+    "replyVoucherBtn": "أرسل إيصالاً بالمقابل إلى {name}",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1567,7 +1580,8 @@ const messages = {
     "errorReset": "रीसेट करें",
     "linkCreatedCopiedToast": "लिंक बन गया और कॉपी हो गया",
     "slideHintToast": "अलग करने के लिए दबाकर बिंदुओं वाली रेखा पर सरकाएँ",
-    "replyVoucherBtn": "{name} को भी एक पर्ची भेजें"
+    "replyVoucherBtn": "{name} को भी एक पर्ची भेजें",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1679,7 +1693,8 @@ const messages = {
     "errorReset": "রিসেট করুন",
     "linkCreatedCopiedToast": "লিংক তৈরি ও কপি হয়েছে",
     "slideHintToast": "আলাদা করতে চেপে ধরে ডট লাইন বরাবর টানুন",
-    "replyVoucherBtn": "{name}-কেও একটি পাঠান"
+    "replyVoucherBtn": "{name}-কেও একটি পাঠান",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1791,7 +1806,8 @@ const messages = {
     "errorReset": "Atur ulang",
     "linkCreatedCopiedToast": "Tautan dibuat & disalin",
     "slideHintToast": "Tekan dan geser sepanjang garis putus-putus untuk menyobek",
-    "replyVoucherBtn": "Kirim balik satu untuk {name}"
+    "replyVoucherBtn": "Kirim balik satu untuk {name}",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1903,7 +1919,8 @@ const messages = {
     "errorReset": "Đặt lại",
     "linkCreatedCopiedToast": "Đã tạo và sao chép liên kết",
     "slideHintToast": "Nhấn giữ và trượt dọc theo đường chấm để xé",
-    "replyVoucherBtn": "Gửi lại một phiếu cho {name}"
+    "replyVoucherBtn": "Gửi lại một phiếu cho {name}",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -2015,7 +2032,8 @@ const messages = {
     "errorReset": "รีเซ็ต",
     "linkCreatedCopiedToast": "สร้างและคัดลอกลิงก์แล้ว",
     "slideHintToast": "กดค้างแล้วเลื่อนตามเส้นประเพื่อฉีกหางตั๋ว",
-    "replyVoucherBtn": "ส่งคืนให้ {name} สักใบ"
+    "replyVoucherBtn": "ส่งคืนให้ {name} สักใบ",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
